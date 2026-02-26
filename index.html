@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Voice Check - Survival English</title>
+    <style>
+        body { background: #000; color: #fff; text-align: center; font-family: sans-serif; margin: 0; touch-action: manipulation; }
+        #container { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        #status { font-size: 1.1rem; color: #888; margin-bottom: 15px; height: 1.5em; }
+        #target { font-size: clamp(2.5rem, 10vw, 4rem); color: #d4ff00; font-weight: bold; margin-bottom: 40px; word-break: keep-all; }
+        #micBtn { 
+            width: 100px; height: 100px; border-radius: 50%; border: none; 
+            background: #d4ff00; font-size: 1.5rem; cursor: pointer;
+            transition: all 0.2s; box-shadow: 0 0 20px rgba(212, 255, 0, 0.4);
+        }
+        #micBtn.active { background: #ff4444; transform: scale(1.1); box-shadow: 0 0 30px rgba(255, 68, 68, 0.6); }
+        #preview { margin-top: 30px; font-size: 0.9rem; color: #444; background: #111; padding: 10px; border-radius: 5px; min-width: 200px; }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="status">버튼을 눌러 마이크를 켜주세요</div>
+    <div id="target">Check, please.</div>
+    <button id="micBtn">🎤</button>
+    <div id="preview">인식 대기 중...</div>
+</div>
+
+<script>
+    const sentences = ["Check, please.", "I’m hungry.", "Where is it?", "No problem.", "Wait a minute."];
+    let idx = 0;
+    let recognition = null;
+    let isListening = false;
+
+    const statusText = document.getElementById('status');
+    const targetText = document.getElementById('target');
+    const micBtn = document.getElementById('micBtn');
+    const preview = document.getElementById('preview');
+
+    // 1. 음성 인식 엔진 초기화
+    function initSpeech() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert("이 브라우저는 음성 인식을 지원하지 않습니다. 크롬을 사용해주세요.");
+            return;
+        }
+        
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.continuous = false; // 한 문장씩 정확히 끊기
+        recognition.interimResults = false;
+
+        // 결과 인식 성공 시
+        recognition.onresult = (e) => {
+            const speech = e.results[0][0].transcript.toLowerCase().replace(/[.,?!]/g, "").trim();
+            const answer = sentences[idx].toLowerCase().replace(/[.,?!]/g, "").trim();
+            preview.innerText = `인식: "${speech}"`;
+
+            if (speech.includes(answer) || answer.includes(speech)) {
+                statusText.innerText = "Excellent! ✅";
+                statusText.style.color = "#00ff00";
+                idx++;
+                setTimeout(nextStep, 1000);
+            } else {
+                statusText.innerText = "다시 한번 말씀해주세요!";
+                statusText.style.color = "#ff4444";
+                // 틀려도 자동으로 다시 듣기 시작
+                setTimeout(() => { if(isListening) recognition.start(); }, 500);
+            }
+        };
+
+        // 에러 발생 시 처리
+        recognition.onerror = (e) => {
+            console.error("Error:", e.error);
+            if (e.error === 'not-allowed') alert("마이크 권한을 허용해주세요!");
+            if (isListening) setTimeout(() => { try { recognition.start(); } catch(e) {} }, 500);
+        };
+
+        // 인식 종료 시 (사용자가 말을 멈췄을 때)
+        recognition.onend = () => {
+            if (isListening && idx < sentences.length) {
+                // 아직 학습 중이라면 다시 엔진 가동
+                try { recognition.start(); } catch(e) {}
+            }
+        };
+    }
+
+    function nextStep() {
+        if (idx < sentences.length) {
+            targetText.innerText = sentences[idx];
+            statusText.innerText = "듣고 있습니다... 발음하세요!";
+            statusText.style.color = "#888";
+            try { recognition.start(); } catch(e) {}
+        } else {
+            targetText.innerText = "Mission Clear!";
+            statusText.innerText = "완벽하게 마스터했습니다!";
+            isListening = false;
+            micBtn.classList.remove('active');
+        }
+    }
+
+    // 버튼 클릭 이벤트
+    micBtn.onclick = () => {
+        if (!recognition) initSpeech();
+
+        if (!isListening) {
+            isListening = true;
+            micBtn.classList.add('active');
+            statusText.innerText = "지금 말씀하세요!";
+            try { recognition.start(); } catch(e) {}
+        } else {
+            isListening = false;
+            micBtn.classList.remove('active');
+            recognition.stop();
+            statusText.innerText = "중지됨";
+        }
+    };
+</script>
+
+</body>
+</html>
