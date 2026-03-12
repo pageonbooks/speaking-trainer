@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>영어 학습 앱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f0f14;
+    --card: #1a1a24;
+    --card2: #22222f;
+    --accent: #7c6af7;
+    --accent2: #4ecdc4;
+    --accent3: #ff6b6b;
+    --text: #f0f0f5;
+    --text2: #9090a8;
+    --border: #2e2e3e;
+    --success: #4ecdc4;
+    --warn: #ffd93d;
+    --danger: #ff6b6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 홈 화면 ── */
+  #screen-home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 40px 24px 32px;
+  }
+
+  .app-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .app-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .app-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 40px;
+  }
+
+  /* 예문 입력 */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .sentence-input-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  textarea#sentence-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    resize: none;
+    min-height: 120px;
+  }
+
+  textarea#sentence-input::placeholder { color: var(--text2); }
+
+  .input-hint {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 8px;
+  }
+
+  /* 예문 목록 */
+  #sentence-list {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sentence-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .sentence-num {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    min-width: 20px;
+  }
+
+  .sentence-text { flex: 1; }
+
+  .btn-del {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  /* 모드 선택 카드 */
+  .mode-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .mode-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .mode-card.selected {
+    border-color: var(--accent);
+    background: #1e1a3a;
+  }
+
+  .mode-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .mode-icon.listen { background: #1a2a3a; }
+  .mode-icon.speak  { background: #1a3a2a; }
+  .mode-icon.repeat { background: #2a1a3a; }
+
+  .mode-info { flex: 1; }
+
+  .mode-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+
+  .mode-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  /* 반복 설정 */
+  .repeat-setting {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .repeat-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .repeat-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .btn-ctrl {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .btn-ctrl:active { background: var(--accent); }
+
+  .repeat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    min-width: 32px;
+    text-align: center;
+  }
+
+  /* 시작 버튼 */
+  .btn-start {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    border: none;
+    border-radius: 16px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn-start:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* ── 학습 화면 공통 ── */
+  .screen-learn {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* 상단 바 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .btn-home {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topbar-title {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  /* 학습 바디 */
+  .learn-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  .repeat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    align-self: flex-start;
+  }
+
+  .sentence-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sentence-display {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--text);
+  }
+
+  /* 듣기 모드 컨트롤 */
+  .listen-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    color: var(--accent2);
+    font-weight: 500;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--border);
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(124,106,247,0.2);
+  }
+
+  .play-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .btn-play {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s, opacity 0.15s;
+    box-shadow: 0 8px 24px rgba(124,106,247,0.35);
+  }
+
+  .btn-play:active { transform: scale(0.93); }
+
+  .btn-nav {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+  }
+
+  /* 말하기 모드 */
+  .speak-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .mic-btn {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--card2);
+    border: 3px solid var(--border);
+    color: var(--text2);
+    font-size: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .mic-btn.listening {
+    background: rgba(255,107,107,0.15);
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: pulse 1.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,107,107,0.3); }
+    50% { box-shadow: 0 0 0 16px rgba(255,107,107,0); }
+  }
+
+  .score-wrap {
+    width: 100%;
+  }
+
+  .score-bar-bg {
+    height: 12px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    background: var(--success);
+  }
+
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .score-val {
+    font-family: 'DM Mono', monospace;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .recognized-text {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+    min-height: 48px;
+    width: 100%;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .status-msg {
+    font-size: 13px;
+    color: var(--text2);
+    text-align: center;
+    min-height: 20px;
+  }
+
+  .status-msg.ok { color: var(--success); font-weight: 700; }
+  .status-msg.retry { color: var(--warn); }
+
+  /* 따라하기 모드 */
+  .repeat-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .repeat-steps {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .step-dot.done { background: var(--success); }
+  .step-dot.active { background: var(--accent); transform: scale(1.3); }
+
+  /* 완료 화면 */
+  #screen-done {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 24px;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .done-icon {
+    font-size: 72px;
+    animation: pop 0.4s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .done-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .done-sub {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .btn-again {
+    width: 100%;
+    max-width: 320px;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-backhome {
+    width: 100%;
+    max-width: 320px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 추가 버튼 */
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    background: var(--card2);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--accent);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 24px;
+    transition: background 0.15s;
+  }
+
+  .btn-add:active { background: #1e1a3a; }
+
+  .empty-hint {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--text2);
+    font-size: 13px;
+    line-height: 2;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════ 홈 화면 ════════════════════════════════ -->
+<div id="screen-home">
+  <div class="app-title">English Trainer</div>
+  <div class="app-name">내 예문으로<br>영어 훈련</div>
+  <div class="app-sub">직접 입력한 문장으로 듣고 · 말하고 · 따라하기</div>
+
+  <!-- 예문 입력 -->
+  <div class="section-label">예문 입력</div>
+  <div class="sentence-input-wrap">
+    <textarea id="sentence-input" placeholder="영어 문장을 입력하세요&#10;(한 줄에 한 문장)&#10;&#10;예시:&#10;I have a dream.&#10;Practice makes perfect."></textarea>
+    <div class="input-hint">줄바꿈(Enter)으로 문장 구분</div>
+  </div>
+  <button class="btn-add" onclick="addSentences()">＋ 예문 추가하기</button>
+
+  <!-- 예문 목록 -->
+  <div id="sentence-list">
+    <div class="empty-hint">아직 추가된 예문이 없습니다.<br>위에서 예문을 입력하고 추가해 주세요.</div>
+  </div>
+
+  <!-- 모드 선택 -->
+  <div class="section-label">학습 모드</div>
+  <div class="mode-grid">
+    <div class="mode-card selected" onclick="selectMode('listen')" id="card-listen">
+      <div class="mode-icon listen">🎧</div>
+      <div class="mode-info">
+        <div class="mode-name">1단계 — 듣기</div>
+        <div class="mode-desc">원어민 발음으로 듣기<br>볼륨 · 속도 조절 가능</div>
+      </div>
+    </div>
+    <div class="mode-card" onclick="selectMode('speak')" id="card-speak">
+      <div class="mode-icon speak">🎤</div>
+      <div class="mode-info">
+        <div class="mode-name">2단계 — 말하기</div>
+        <div class="mode-desc">음성인식으로 발음 채점<br>기준 점수 통과 시 다음 문장</div>
+      </div>
+    </div>
+    <div class="mode-card" onclick="selectMode('shadow')" id="card-shadow">
+      <div class="mode-icon repeat">🔄</div>
+      <div class="mode-info">
+        <div class="mode-name">3단계 — 따라하기</div>
+        <div class="mode-desc">원어민 → 내 발음 순서로 반복<br>횟수 채우면 다음 문장</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 반복 설정 -->
+  <div class="repeat-setting">
+    <div class="repeat-label">문장당 반복 횟수</div>
+    <div class="repeat-ctrl">
+      <button class="btn-ctrl" onclick="changeRepeat(-1)">−</button>
+      <div class="repeat-val" id="repeat-val">3</div>
+      <button class="btn-ctrl" onclick="changeRepeat(1)">＋</button>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startLearn()">시작하기 ▶</button>
+</div>
+
+<!-- ════════════════════════════════ 듣기 화면 ════════════════════════════════ -->
+<div id="screen-listen" class="screen-learn">
+  <div class="topbar">
+    <button class="btn-home" onclick="goHome()">🏠</button>
+    <div class="topbar-title">🎧 듣기 모드</div>
+    <div class="progress-wrap"><div class="progress-bar" id="listen-prog"></div></div>
+    <div class="progress-text" id="listen-cnt">0/0</div>
+  </div>
+  <div class="learn-body">
+    <div class="repeat-badge">🔁 <span id="listen-rep-badge">1 / 3회</span></div>
+    <div class="sentence-card">
+      <div class="sentence-display" id="listen-sentence">—</div>
+    </div>
+    <div class="listen-controls">
+      <div class="slider-row">
+        <div class="slider-label"><span>🔊 볼륨</span><span class="slider-val" id="vol-val">80%</span></div>
+        <input type="range" id="vol-slider" min="0" max="100" value="80" oninput="updateVol(this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>⚡ 속도</span><span class="slider-val" id="rate-val">1.0x</span></div>
+        <input type="range" id="rate-slider" min="5" max="15" value="10" oninput="updateRate(this.value)">
+      </div>
+    </div>
+    <div class="play-row">
+      <button class="btn-nav" onclick="listenPrev()">◀</button>
+      <button class="btn-play" id="btn-play-listen" onclick="togglePlay()">▶</button>
+      <button class="btn-nav" onclick="listenNext()">▶▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 말하기 화면 ════════════════════════════════ -->
+<div id="screen-speak" class="screen-learn">
+  <div class="topbar">
+    <button class="btn-home" onclick="goHome()">🏠</button>
+    <div class="topbar-title">🎤 말하기 모드</div>
+    <div class="progress-wrap"><div class="progress-bar" id="speak-prog"></div></div>
+    <div class="progress-text" id="speak-cnt">0/0</div>
+  </div>
+  <div class="learn-body">
+    <div class="repeat-badge">🔁 <span id="speak-rep-badge">1 / 3회</span></div>
+    <div class="sentence-card">
+      <div class="sentence-display" id="speak-sentence">—</div>
+    </div>
+    <div class="speak-area">
+      <div class="recognized-text" id="recognized-text">말하기 버튼을 누르고 읽어주세요</div>
+      <div class="score-wrap">
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" id="score-bar" style="width:0%"></div>
+        </div>
+        <div class="score-label">
+          <span>발음 정확도</span>
+          <span class="score-val" id="score-num">—</span>
+        </div>
+      </div>
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+      <div class="status-msg" id="speak-status">마이크 버튼을 눌러 시작</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 따라하기 화면 ════════════════════════════════ -->
+<div id="screen-shadow" class="screen-learn">
+  <div class="topbar">
+    <button class="btn-home" onclick="goHome()">🏠</button>
+    <div class="topbar-title">🔄 따라하기 모드</div>
+    <div class="progress-wrap"><div class="progress-bar" id="shadow-prog"></div></div>
+    <div class="progress-text" id="shadow-cnt">0/0</div>
+  </div>
+  <div class="learn-body">
+    <div class="repeat-badge">🔁 <span id="shadow-rep-badge">1 / 3회</span></div>
+    <div class="sentence-card">
+      <div class="sentence-display" id="shadow-sentence">—</div>
+    </div>
+    <div class="repeat-area">
+      <div class="repeat-steps" id="shadow-steps"></div>
+      <button class="mic-btn" id="shadow-mic-btn" onclick="shadowStep()">🎤</button>
+      <div class="status-msg" id="shadow-status">버튼을 누르면 원어민 발음이 나옵니다</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 완료 화면 ════════════════════════════════ -->
+<div id="screen-done">
+  <div class="done-icon">🎉</div>
+  <div class="done-title">학습 완료!</div>
+  <div class="done-sub" id="done-sub">모든 문장을 마쳤습니다.<br>오늘도 수고하셨어요.</div>
+  <button class="btn-again" onclick="restartLearn()">같은 모드로 다시</button>
+  <button class="btn-backhome" onclick="goHome()">🏠 홈으로</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let sentences = [];
+let mode = 'listen';
+let repeatCount = 3;
+let curIdx = 0;
+let curRep = 0;
+
+// TTS
+let synth = window.speechSynthesis;
+let voices = [];
+let volVal = 0.8;
+let rateVal = 1.0;
+let isPlaying = false;
+let autoPlayTimer = null;
+
+// 말하기
+let recognition = null;
+let isListening = false;
+
+// 따라하기
+let shadowPhase = 'tts'; // 'tts' or 'mic'
+let shadowRepDone = 0;
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+window.addEventListener('load', () => {
+  synth.onvoiceschanged = () => { voices = synth.getVoices(); };
+  voices = synth.getVoices();
+});
+
+// ─────────────────────────────────────────────
+//  홈 화면
+// ─────────────────────────────────────────────
+function addSentences() {
+  const raw = document.getElementById('sentence-input').value.trim();
+  if (!raw) return;
+  const lines = raw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+  lines.forEach(s => { if (!sentences.includes(s)) sentences.push(s); });
+  document.getElementById('sentence-input').value = '';
+  renderList();
+}
+
+function renderList() {
+  const el = document.getElementById('sentence-list');
+  if (sentences.length === 0) {
+    el.innerHTML = '<div class="empty-hint">아직 추가된 예문이 없습니다.<br>위에서 예문을 입력하고 추가해 주세요.</div>';
+    return;
+  }
+  el.innerHTML = sentences.map((s, i) => `
+    <div class="sentence-item">
+      <span class="sentence-num">${i+1}</span>
+      <span class="sentence-text">${s}</span>
+      <button class="btn-del" onclick="delSentence(${i})">×</button>
+    </div>`).join('');
+}
+
+function delSentence(i) {
+  sentences.splice(i, 1);
+  renderList();
+}
+
+function selectMode(m) {
+  mode = m;
+  ['listen','speak','shadow'].forEach(k => {
+    document.getElementById('card-'+k).classList.toggle('selected', k === m);
+  });
+}
+
+function changeRepeat(d) {
+  repeatCount = Math.max(1, Math.min(10, repeatCount + d));
+  document.getElementById('repeat-val').textContent = repeatCount;
+}
+
+function showScreen(id) {
+  ['screen-home','screen-listen','screen-speak','screen-shadow','screen-done'].forEach(s => {
+    const el = document.getElementById(s);
+    el.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  target.style.display = 'flex';
+}
+
+function goHome() {
+  stopAll();
+  showScreen('screen-home');
+}
+
+function startLearn() {
+  if (sentences.length === 0) {
+    alert('예문을 먼저 추가해 주세요!');
+    return;
+  }
+  curIdx = 0;
+  curRep = 0;
+  if (mode === 'listen') startListen();
+  else if (mode === 'speak') startSpeak();
+  else startShadow();
+}
+
+function restartLearn() {
+  startLearn();
+}
+
+// ─────────────────────────────────────────────
+//  듣기 모드
+// ─────────────────────────────────────────────
+function startListen() {
+  showScreen('screen-listen');
+  curIdx = 0; curRep = 0;
+  isPlaying = false;
+  updateListenUI();
+}
+
+function updateListenUI() {
+  const s = sentences[curIdx];
+  document.getElementById('listen-sentence').textContent = s;
+  document.getElementById('listen-cnt').textContent = `${curIdx+1}/${sentences.length}`;
+  document.getElementById('listen-prog').style.width = `${((curIdx+1)/sentences.length)*100}%`;
+  document.getElementById('listen-rep-badge').textContent = `${curRep+1} / ${repeatCount}회`;
+}
+
+function togglePlay() {
+  if (isPlaying) {
+    stopAll();
+    isPlaying = false;
+    document.getElementById('btn-play-listen').textContent = '▶';
+  } else {
+    isPlaying = true;
+    document.getElementById('btn-play-listen').textContent = '⏸';
+    playCurrentListen();
+  }
+}
+
+function playCurrentListen() {
+  if (!isPlaying) return;
+  speakTTS(sentences[curIdx], volVal, rateVal, () => {
+    if (!isPlaying) return;
+    curRep++;
+    if (curRep >= repeatCount) {
+      curRep = 0;
+      curIdx++;
+      if (curIdx >= sentences.length) {
+        isPlaying = false;
+        showDone();
+        return;
+      }
+    }
+    updateListenUI();
+    autoPlayTimer = setTimeout(playCurrentListen, 800);
+  });
+}
+
+function listenPrev() {
+  stopAll(); isPlaying = false;
+  document.getElementById('btn-play-listen').textContent = '▶';
+  curRep = 0;
+  curIdx = Math.max(0, curIdx - 1);
+  updateListenUI();
+}
+
+function listenNext() {
+  stopAll(); isPlaying = false;
+  document.getElementById('btn-play-listen').textContent = '▶';
+  curRep = 0;
+  curIdx = Math.min(sentences.length - 1, curIdx + 1);
+  updateListenUI();
+}
+
+function updateVol(v) {
+  volVal = v / 100;
+  document.getElementById('vol-val').textContent = v + '%';
+}
+
+function updateRate(v) {
+  rateVal = v / 10;
+  document.getElementById('rate-val').textContent = rateVal.toFixed(1) + 'x';
+}
+
+// ─────────────────────────────────────────────
+//  TTS 공통
+// ─────────────────────────────────────────────
+function speakTTS(text, vol, rate, onEnd) {
+  synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.volume = vol;
+  utt.rate = rate;
+  const eng = voices.find(v => v.lang.startsWith('en') && !v.lang.includes('AU'));
+  if (eng) utt.voice = eng;
+  if (onEnd) utt.onend = onEnd;
+  synth.speak(utt);
+}
+
+function stopAll() {
+  synth.cancel();
+  if (autoPlayTimer) clearTimeout(autoPlayTimer);
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+  isListening = false;
+  isPlaying = false;
+}
+
+// ─────────────────────────────────────────────
+//  말하기 모드
+// ─────────────────────────────────────────────
+let speakActive = false;      // 말하기 모드 전체 ON/OFF
+let speakAutoRestart = false; // 자동재시작 플래그
+
+function startSpeak() {
+  showScreen('screen-speak');
+  curIdx = 0; curRep = 0;
+  speakActive = false;
+  speakAutoRestart = false;
+  updateSpeakUI();
+  resetSpeakScore();
+}
+
+function updateSpeakUI() {
+  const s = sentences[curIdx];
+  document.getElementById('speak-sentence').textContent = s;
+  document.getElementById('speak-cnt').textContent = `${curIdx+1}/${sentences.length}`;
+  document.getElementById('speak-prog').style.width = `${((curIdx+1)/sentences.length)*100}%`;
+  document.getElementById('speak-rep-badge').textContent = `${curRep+1} / ${repeatCount}회`;
+}
+
+function resetSpeakScore(autoStart) {
+  document.getElementById('score-bar').style.width = '0%';
+  document.getElementById('score-bar').style.background = 'var(--success)';
+  document.getElementById('score-num').textContent = '—';
+  document.getElementById('recognized-text').textContent = '듣고 있어요... 읽어주세요';
+  document.getElementById('speak-status').className = 'status-msg';
+  if (autoStart) {
+    document.getElementById('speak-status').textContent = '🎤 자동 재시작 중...';
+    setTimeout(() => { if (speakActive) startRecognitionLoop(); }, 600);
+  } else {
+    document.getElementById('speak-status').textContent = '마이크 버튼을 눌러 시작';
+  }
+}
+
+function toggleMic() {
+  if (speakActive) {
+    // 중지
+    speakActive = false;
+    speakAutoRestart = false;
+    if (recognition) { try { recognition.abort(); } catch(e){} recognition = null; }
+    document.getElementById('mic-btn').classList.remove('listening');
+    document.getElementById('speak-status').textContent = '⏹ 중지됨 — 다시 누르면 재시작';
+    document.getElementById('speak-status').className = 'status-msg';
+  } else {
+    speakActive = true;
+    startRecognitionLoop();
+  }
+}
+
+function startRecognitionLoop() {
+  if (!speakActive) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('크롬 브라우저를 사용해 주세요.'); return; }
+
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = false;   // 안드로이드에서 true는 불안정
+
+  document.getElementById('mic-btn').classList.add('listening');
+  document.getElementById('speak-status').textContent = '🎤 듣고 있어요...';
+  isListening = true;
+
+  let finalTranscript = '';
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    finalTranscript = '';
+    for (let i = 0; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    document.getElementById('recognized-text').textContent = finalTranscript || interim || '...';
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById('mic-btn').classList.remove('listening');
+    if (!speakActive) return;
+
+    if (finalTranscript.trim().length > 0) {
+      // 결과 있으면 채점
+      evaluateScore(finalTranscript.trim());
+    } else {
+      // 결과 없이 끊김 → 0.4초 후 자동재시작
+      document.getElementById('speak-status').textContent = '🔄 다시 듣는 중...';
+      setTimeout(() => { if (speakActive) startRecognitionLoop(); }, 400);
+    }
+  };
+
+  recognition.onerror = (e) => {
+    isListening = false;
+    document.getElementById('mic-btn').classList.remove('listening');
+    if (!speakActive) return;
+    if (e.error === 'no-speech' || e.error === 'audio-capture' || e.error === 'network') {
+      // 무음/네트워크 오류 → 자동재시작
+      setTimeout(() => { if (speakActive) startRecognitionLoop(); }, 500);
+    } else {
+      document.getElementById('speak-status').textContent = '오류: ' + e.error;
+      speakActive = false;
+    }
+  };
+
+  try { recognition.start(); } catch(e) {
+    setTimeout(() => { if (speakActive) startRecognitionLoop(); }, 500);
+  }
+}
+
+function evaluateScore(transcript) {
+  const target = sentences[curIdx].toLowerCase().replace(/[^a-z0-9\s]/g,'');
+  const said = transcript.toLowerCase().replace(/[^a-z0-9\s]/g,'');
+  const tWords = target.split(' ').filter(w=>w);
+  const sWords = said.split(' ').filter(w=>w);
+  let match = 0;
+  tWords.forEach(w => { if (sWords.includes(w)) match++; });
+  const score = Math.round((match / Math.max(tWords.length,1)) * 100);
+
+  document.getElementById('score-num').textContent = score + '%';
+  document.getElementById('score-bar').style.width = score + '%';
+  const bar = document.getElementById('score-bar');
+  bar.style.background = score >= 70 ? 'var(--success)' : score >= 40 ? 'var(--warn)' : 'var(--danger)';
+
+  if (score >= 70) {
+    document.getElementById('speak-status').textContent = '✅ 통과! 다음 문장...';
+    document.getElementById('speak-status').className = 'status-msg ok';
+    setTimeout(() => {
+      if (!speakActive) return;
+      curRep++;
+      if (curRep >= repeatCount) {
+        curRep = 0;
+        curIdx++;
+        if (curIdx >= sentences.length) {
+          speakActive = false;
+          showDone();
+          return;
+        }
+      }
+      updateSpeakUI();
+      resetSpeakScore(true); // 자동재시작
+    }, 1000);
+  } else {
+    document.getElementById('speak-status').textContent = `${score}점 — 다시 해보세요!`;
+    document.getElementById('speak-status').className = 'status-msg retry';
+    // 낮은 점수도 1초 후 자동재시작
+    setTimeout(() => { if (speakActive) startRecognitionLoop(); }, 1000);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  따라하기 모드
+// ─────────────────────────────────────────────
+let shadowActive = false;
+
+function startShadow() {
+  showScreen('screen-shadow');
+  curIdx = 0; curRep = 0; shadowRepDone = 0;
+  shadowPhase = 'tts';
+  shadowActive = false;
+  updateShadowUI();
+}
+
+function updateShadowUI() {
+  const s = sentences[curIdx];
+  document.getElementById('shadow-sentence').textContent = s;
+  document.getElementById('shadow-cnt').textContent = `${curIdx+1}/${sentences.length}`;
+  document.getElementById('shadow-prog').style.width = `${((curIdx+1)/sentences.length)*100}%`;
+  document.getElementById('shadow-rep-badge').textContent = `${shadowRepDone+1} / ${repeatCount}회`;
+
+  const steps = document.getElementById('shadow-steps');
+  steps.innerHTML = Array.from({length: repeatCount}, (_,i) => {
+    let cls = i < shadowRepDone ? 'done' : i === shadowRepDone ? 'active' : '';
+    return `<div class="step-dot ${cls}"></div>`;
+  }).join('');
+
+  shadowPhase = 'tts';
+  shadowActive = false;
+  document.getElementById('shadow-mic-btn').textContent = '🔊';
+  document.getElementById('shadow-mic-btn').classList.remove('listening');
+  document.getElementById('shadow-status').textContent = '버튼을 누르면 원어민 발음이 나옵니다';
+  document.getElementById('shadow-status').className = 'status-msg';
+}
+
+function shadowStep() {
+  if (shadowPhase === 'tts') {
+    document.getElementById('shadow-status').textContent = '🔊 원어민 발음 재생 중...';
+    speakTTS(sentences[curIdx], volVal, rateVal, () => {
+      shadowPhase = 'mic';
+      document.getElementById('shadow-mic-btn').textContent = '🎤';
+      document.getElementById('shadow-status').textContent = '따라 읽어주세요 → 버튼 누르기';
+    });
+  } else {
+    // 마이크 — 자동재시작 방식
+    shadowActive = true;
+    startShadowMic();
+  }
+}
+
+function startShadowMic() {
+  if (!shadowActive) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('크롬 브라우저를 사용해 주세요.'); return; }
+
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+
+  document.getElementById('shadow-mic-btn').classList.add('listening');
+  document.getElementById('shadow-status').textContent = '🎤 듣고 있어요...';
+
+  let got = false;
+
+  rec.onresult = () => { got = true; };
+
+  rec.onend = () => {
+    document.getElementById('shadow-mic-btn').classList.remove('listening');
+    shadowActive = false;
+    if (got) {
+      // 성공 → 다음 단계
+      document.getElementById('shadow-status').textContent = '✅ 완료!';
+      document.getElementById('shadow-status').className = 'status-msg ok';
+      setTimeout(() => {
+        shadowRepDone++;
+        if (shadowRepDone >= repeatCount) {
+          shadowRepDone = 0;
+          curIdx++;
+          if (curIdx >= sentences.length) { showDone(); return; }
+        }
+        updateShadowUI();
+      }, 700);
+    } else {
+      // 무음 → 자동재시작
+      document.getElementById('shadow-status').textContent = '🔄 다시 듣는 중...';
+      setTimeout(() => { shadowActive = true; startShadowMic(); }, 400);
+    }
+  };
+
+  rec.onerror = (e) => {
+    document.getElementById('shadow-mic-btn').classList.remove('listening');
+    if (e.error === 'no-speech') {
+      setTimeout(() => { shadowActive = true; startShadowMic(); }, 400);
+    } else {
+      shadowActive = false;
+      document.getElementById('shadow-status').textContent = '다시 버튼을 눌러주세요';
+    }
+  };
+
+  try { rec.start(); } catch(e) {
+    setTimeout(() => { shadowActive = true; startShadowMic(); }, 500);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  완료
+// ─────────────────────────────────────────────
+function showDone() {
+  const modeNames = { listen:'듣기', speak:'말하기', shadow:'따라하기' };
+  document.getElementById('done-sub').textContent =
+    `${modeNames[mode]} 모드 ${sentences.length}문장 완료!\n오늘도 수고하셨어요.`;
+  showScreen('screen-done');
+}
+</script>
+</body>
+</html>
